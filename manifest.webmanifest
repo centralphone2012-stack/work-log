@@ -1,0 +1,17 @@
+{
+ "name": "توثيق إنجاز العمل",
+ "short_name": "إنجاز العمل",
+ "description": "تصوير العمل المنجز مع الملاحظات والتاريخ والوقت واسم الزبون، وتصدير تقرير Excel",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#111111",
+ "theme_color": "#111111",
+ "icons": [
+  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+ ]
+}
