@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>توثيق إنجاز العمل</title>
+<meta name="description" content="تصوير العمل المنجز مع الملاحظات والتاريخ والوقت واسم الزبون، وتصدير تقرير Excel">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="إنجاز العمل">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ec,#0e0d0b);--card:light-dark(#fff,#1a1815);--ink:light-dark(#141210,#f3eee2);--mute:light-dark(#6b645a,#a69e90);--line:light-dark(#e4ddcc,#2e2a24);--gold:#c9a227;--gold2:light-dark(#8a6d12,#e3c25a);--black:#111;--red:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--black);color:#f3eee2;border-bottom:4px solid var(--gold);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+header h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800}
+header h1 span{color:var(--gold)}
+header p{margin:4px 0 0;color:#bdb5a5;font-size:14px}
+#exportBtn{background:var(--gold);color:var(--black)}
+#exportBtn:disabled{opacity:.6}
+
+#installBar{display:none;background:var(--gold);color:var(--black)}
+#installBar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:10px;font-weight:600;font-size:15px}
+#installBar button{background:var(--black);color:#f3eee2;min-height:40px}
+
+.new{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px auto;box-shadow:0 2px 0 var(--line)}
+.new h2{margin:0 0 12px;font-size:20px}
+.row{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.stamp{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:6px}
+.stamp b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pick label{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:var(--black);color:#f3eee2;font-weight:600;cursor:pointer;border:2px solid var(--gold)}
+.pick label.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.thumbs div{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:3px;inset-inline-start:3px;min-height:28px;width:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff}
+textarea{min-height:96px;resize:vertical;margin-top:12px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+#saveBtn{background:var(--gold);color:var(--black);font-size:17px;min-height:50px;padding:0 28px}
+#saveBtn:disabled{opacity:.5;cursor:wait}
+#msg{font-size:14px;color:var(--mute)}
+
+.list h2{font-size:20px;margin:28px 0 10px}
+.filters{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}}
+.filters label{font-size:13px;color:var(--mute);display:block}
+.count{font-size:14px;color:var(--mute);margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline}
+.card h3{margin:0;font-size:18px}
+.card time{font-size:14px;color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums}
+.card p{margin:8px 0 0;white-space:pre-wrap}
+.card .ph{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.card .ph img{width:110px;height:110px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in;border:1px solid var(--line)}
+.card .del{background:transparent;color:var(--red);min-height:36px;padding:0 8px;font-size:14px;margin-top:6px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;border:2px dashed var(--line);border-radius:14px}
+
+.backup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:28px 0 40px}
+.backup h2{margin:0 0 4px;font-size:18px}
+.backup p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.backup .b{display:flex;flex-wrap:wrap;gap:10px}
+.backup button,.backup label{background:var(--black);color:#f3eee2;border:2px solid var(--gold);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;cursor:pointer}
+.backup label input{position:absolute;opacity:0;width:1px;height:1px}
+#bMsg{font-size:14px;color:var(--gold2);margin-top:10px}
+
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.on{display:flex}
+.dlg img{max-width:100%;max-height:90vh;border-radius:10px}
+.box{background:var(--card);border-radius:14px;padding:20px;max-width:380px;width:100%}
+.box p{margin:0 0 14px}
+.box .b{display:flex;gap:10px;justify-content:flex-end}
+.box .y{background:var(--red);color:#fff}.box .n{background:var(--line)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div><h1>توثيق <span>إنجاز العمل</span></h1><p>صوّر، اكتب ملاحظتك، واحفظ — التاريخ والوقت يُسجَّلان تلقائياً</p></div>
+  <button id="exportBtn" type="button">⬇ تقرير Excel</button>
+</div></header>
+<div id="installBar"><div class="wrap"><span id="installText">ثبّت التطبيق على الشاشة الرئيسية</span><button id="installBtn" type="button">تثبيت</button></div></div>
+
+<section class="wrap"><form class="new" id="form" autocomplete="off">
+  <h2>تقرير إنجاز جديد</h2>
+  <div class="row">
+    <div class="f"><label for="customer">اسم الزبون</label><input id="customer" name="customer" list="custList" placeholder="مثال: محمد أحمد – حيفا" required><datalist id="custList"></datalist></div>
+    <div class="f"><label>التاريخ والوقت</label><div class="stamp">يُسجَّل عند الحفظ: <b id="now"></b></div></div>
+  </div>
+  <div class="pick">
+    <label><input id="cam" type="file" accept="image/*" capture="environment">📷 التقط صورة</label>
+    <label class="alt"><input id="gal" type="file" accept="image/*" multiple>🖼 من المعرض</label>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <textarea id="notes" name="notes" placeholder="ملاحظات: ما الذي تم إنجازه، المواد المستعملة، ملاحظات للزبون…"></textarea>
+  <div class="act"><button id="saveBtn" type="submit">حفظ التقرير</button><span id="msg" role="status"></span></div>
+</form></section>
+
+<section class="wrap list">
+  <h2>سجل التقارير</h2>
+  <div class="filters">
+    <div><label for="q">بحث باسم الزبون أو الملاحظات</label><input id="q" type="search" placeholder="اكتب للبحث…"></div>
+    <div><label for="from">من تاريخ</label><input id="from" type="date"></div>
+    <div><label for="to">إلى تاريخ</label><input id="to" type="date"></div>
+  </div>
+  <div class="count" id="count">جارٍ التحميل…</div>
+  <div id="list"></div>
+
+  <div class="backup">
+    <h2>نسخة احتياطية</h2>
+    <p>التقارير محفوظة على هذا الهاتف فقط. احفظ نسخة احتياطية كل فترة (في Google Drive أو iCloud أو أرسلها لنفسك) حتى لا تضيع إذا حُذف التطبيق أو تغيّر الهاتف.</p>
+    <div class="b">
+      <button id="backupBtn" type="button">💾 حفظ نسخة احتياطية</button>
+      <label>♻ استرجاع من نسخة<input id="restoreIn" type="file" accept=".json,application/json"></label>
+    </div>
+    <div id="bMsg" role="status"></div>
+  </div>
+</section>
+
+<div class="dlg" id="viewer"><img id="big" alt="صورة العمل"></div>
+<div class="dlg" id="confirm"><div class="box"><p>حذف هذا التقرير وصوره نهائياً؟</p><div class="b"><button class="n" id="cNo" type="button">إلغاء</button><button class="y" id="cYes" type="button">حذف</button></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fDate=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+const msg=t=>$('msg').textContent=t;
+const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+
+/* ---------- IndexedDB: التخزين على الهاتف ---------- */
+let idb;
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('work-log',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('reports',{keyPath:'id'});
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function tx(mode,fn){return new Promise((ok,no)=>{const t=idb.transaction('reports',mode);const s=t.objectStore('reports');const out=fn(s);
+  t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
+const getAll=()=>tx('readonly',s=>s.getAll());
+const put=r=>tx('readwrite',s=>s.put(r));
+const del=id=>tx('readwrite',s=>s.delete(id));
+
+let rows=[],pending=[],urls=new Map();
+const urlFor=(id,i,blob)=>{const k=id+'/'+i;if(!urls.has(k))urls.set(k,URL.createObjectURL(blob));return urls.get(k)};
+
+const tick=()=>{const n=Date.now();$('now').textContent=fDate(n)+'  '+fTime(n)};tick();setInterval(tick,15000);
+
+/* ---------- الصور ---------- */
+function drawPending(){$('thumbs').innerHTML=pending.map((p,i)=>`<div><img src="${p.url}" alt=""><button type="button" data-i="${i}" aria-label="إزالة">✕</button></div>`).join('')}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;URL.revokeObjectURL(pending[i].url);pending.splice(i,1);drawPending()});
+async function shrink(file,max,q){
+  try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close?.();
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',q));
+  }catch(e){return file}
+}
+for(const id of['cam','gal'])$(id).addEventListener('change',async e=>{
+  for(const f of e.target.files){const b=await shrink(f,1600,.82);pending.push({blob:b,url:URL.createObjectURL(b)})}
+  e.target.value='';drawPending();
+});
+
+/* ---------- الحفظ ---------- */
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const customer=$('customer').value.trim(),notes=$('notes').value.trim();
+  if(!customer){msg('اكتب اسم الزبون');$('customer').focus();return}
+  $('saveBtn').disabled=true;
+  try{
+    const t=Date.now();
+    await put({id:newId(),customer,notes,photos:pending.map(p=>p.blob),createdAt:t});
+    pending.forEach(p=>URL.revokeObjectURL(p.url));pending=[];drawPending();
+    $('notes').value='';$('customer').value='';
+    msg('✓ تم الحفظ — '+fDate(t)+' '+fTime(t));
+    await load();
+  }catch(err){msg('تعذّر الحفظ: '+(err?.message||err))}
+  $('saveBtn').disabled=false;
+});
+
+/* ---------- السجل ---------- */
+async function load(){rows=(await getAll()).sort((a,b)=>b.createdAt-a.createdAt);render()}
+function visible(){
+  const q=$('q').value.trim().toLowerCase(),f=$('from').value,t=$('to').value;
+  return rows.filter(r=>{const k=dayKey(r.createdAt);if(f&&k<f)return false;if(t&&k>t)return false;
+    return !q||(r.customer+' '+r.notes).toLowerCase().includes(q)});
+}
+function render(){
+  const v=visible();
+  $('count').textContent=rows.length?`${v.length} تقرير${v.length!==rows.length?' من أصل '+rows.length:''}`:'';
+  $('list').innerHTML=v.length?v.map(r=>`<article class="card"><div class="top"><h3>${esc(r.customer)}</h3><time>${fDate(r.createdAt)} · ${fTime(r.createdAt)}</time></div>
+    ${r.notes?`<p>${esc(r.notes)}</p>`:''}
+    ${r.photos?.length?`<div class="ph">${r.photos.map((p,i)=>`<img loading="lazy" src="${urlFor(r.id,i,p)}" alt="صورة العمل">`).join('')}</div>`:''}
+    <button class="del" type="button" data-id="${esc(r.id)}">حذف</button></article>`).join('')
+    :`<div class="empty">${rows.length?'لا توجد تقارير تطابق البحث':'لا توجد تقارير بعد — أضف أول تقرير من الأعلى'}</div>`;
+  $('custList').innerHTML=[...new Set(rows.map(r=>r.customer))].map(n=>`<option value="${esc(n)}">`).join('');
+}
+for(const id of['q','from','to'])$(id).addEventListener('input',render);
+
+let delId=null;
+$('list').addEventListener('click',e=>{
+  const im=e.target.closest('.ph img');if(im){$('big').src=im.src;$('viewer').classList.add('on');return}
+  const d=e.target.closest('.del');if(d){delId=d.dataset.id;$('confirm').classList.add('on')}
+});
+$('viewer').addEventListener('click',()=>$('viewer').classList.remove('on'));
+$('cNo').addEventListener('click',()=>{$('confirm').classList.remove('on');delId=null});
+$('cYes').addEventListener('click',async()=>{
+  $('confirm').classList.remove('on');if(!delId)return;
+  for(const [k,u] of urls)if(k.startsWith(delId+'/')){URL.revokeObjectURL(u);urls.delete(k)}
+  try{await del(delId);await load()}catch(err){msg('تعذّر الحذف')}
+  delId=null;
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('viewer').classList.remove('on');$('confirm').classList.remove('on')}});
+
+/* ---------- مشاركة أو تنزيل ملف ---------- */
+async function deliver(blob,name,type){
+  const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancel'}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return 'saved';
+}
+
+/* ---------- Excel ---------- */
+function loadExcelJS(){
+  if(window.ExcelJS)return Promise.resolve();
+  return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>no(new Error('افتح التطبيق مرة واحدة مع إنترنت لتحميل أداة Excel'));document.head.appendChild(s)});
+}
+async function thumb(blob){
+  const bm=await createImageBitmap(blob);const s=Math.min(1,240/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return{base64:c.toDataURL('image/jpeg',.75),w:c.width,h:c.height};
+}
+$('exportBtn').addEventListener('click',async()=>{
+  const v=visible();const btn=$('exportBtn');
+  if(!v.length){$('count').textContent='لا توجد تقارير للتصدير';return}
+  btn.disabled=true;const old=btn.textContent;
+  try{
+    btn.textContent='جارٍ التحضير…';await loadExcelJS();
+    const wb=new ExcelJS.Workbook();wb.creator='توثيق إنجاز العمل';
+    const ws=wb.addWorksheet('التقارير',{views:[{rightToLeft:true,state:'frozen',ySplit:1}]});
+    const maxP=Math.min(6,Math.max(0,...v.map(r=>r.photos?.length||0)));
+    ws.columns=[{header:'#',width:5},{header:'التاريخ',width:12},{header:'الوقت',width:8},{header:'اسم الزبون',width:24},{header:'الملاحظات',width:48},{header:'عدد الصور',width:10},...Array.from({length:maxP},(_,i)=>({header:'صورة '+(i+1),width:18}))];
+    const h=ws.getRow(1);h.height=24;h.eachCell(c=>{c.font={bold:true,color:{argb:'FF111111'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC9A227'}};c.alignment={vertical:'middle',horizontal:'center'}});
+    let done=0;
+    for(let i=0;i<v.length;i++){
+      const r=v[i];const row=ws.addRow([i+1,fDate(r.createdAt),fTime(r.createdAt),r.customer,r.notes,r.photos?.length||0]);
+      row.alignment={vertical:'top',wrapText:true};
+      const ps=(r.photos||[]).slice(0,maxP);if(ps.length)row.height=95;
+      for(let j=0;j<ps.length;j++){
+        btn.textContent=`صور ${++done}…`;
+        try{const t=await thumb(ps[j]);const sc=Math.min(120/t.w,118/t.h);
+          const img=wb.addImage({base64:t.base64,extension:'jpeg'});
+          ws.addImage(img,{tl:{col:6+j+0.05,row:row.number-1+0.05},ext:{width:Math.round(t.w*sc),height:Math.round(t.h*sc)}});
+        }catch(e){}
+      }
+    }
+    btn.textContent='جارٍ إنشاء الملف…';
+    const buf=await wb.xlsx.writeBuffer();
+    const res=await deliver(new Blob([buf]),`تقرير الأعمال ${today()}.xlsx`,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    $('count').textContent=res==='cancel'?'تم الإلغاء':'✓ تقرير Excel جاهز ('+v.length+' تقرير)';
+  }catch(err){$('count').textContent='تعذّر إنشاء التقرير: '+(err?.message||err)}
+  btn.textContent=old;btn.disabled=false;
+});
+
+/* ---------- نسخة احتياطية ---------- */
+const toB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const fromB64=d=>{const [h,b]=d.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'})};
+$('backupBtn').addEventListener('click',async()=>{
+  if(!rows.length){$('bMsg').textContent='لا توجد تقارير بعد';return}
+  $('bMsg').textContent='جارٍ تجهيز النسخة…';
+  try{
+    const out=[];for(const r of rows)out.push({...r,photos:await Promise.all((r.photos||[]).map(toB64))});
+    const blob=new Blob([JSON.stringify({app:'work-log',version:1,savedAt:Date.now(),reports:out})],{type:'application/json'});
+    const res=await deliver(blob,`نسخة احتياطية ${today()}.json`,'application/json');
+    $('bMsg').textContent=res==='cancel'?'تم الإلغاء':`✓ النسخة جاهزة (${rows.length} تقرير)`;
+  }catch(err){$('bMsg').textContent='تعذّر: '+(err?.message||err)}
+});
+$('restoreIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('bMsg').textContent='جارٍ الاسترجاع…';
+  try{
+    const data=JSON.parse(await f.text());if(data.app!=='work-log'||!Array.isArray(data.reports))throw new Error('هذا الملف ليس نسخة احتياطية من التطبيق');
+    let n=0;for(const r of data.reports){if(!r.id||!r.createdAt)continue;
+      await put({id:String(r.id),customer:String(r.customer||''),notes:String(r.notes||''),createdAt:+r.createdAt,photos:(r.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/')).map(fromB64)});n++}
+    await load();$('bMsg').textContent=`✓ تم استرجاع ${n} تقرير (التقارير الموجودة لم تُحذف)`;
+  }catch(err){$('bMsg').textContent='تعذّر الاسترجاع: '+(err?.message||err)}
+});
+
+/* ---------- التثبيت كتطبيق ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)$('installBar').style.display='block'});
+$('installBtn').addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}$('installBar').style.display='none'});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){
+  $('installText').textContent='للتثبيت: اضغط زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية»';
+  $('installBtn').textContent='حسناً';$('installBar').style.display='block';
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- البدء ---------- */
+(async()=>{
+  try{idb=await openDB();await load();navigator.storage?.persist?.()}
+  catch(err){$('count').textContent='تعذّر فتح التخزين على هذا الجهاز: '+(err?.message||err)}
+})();
+}
+</script>
+</body>
+</html>
